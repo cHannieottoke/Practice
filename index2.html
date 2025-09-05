@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="bfs_logo-removebg_preview.png">
+    <title>Blossom Forth School.com</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: linear-gradient(90deg, #29792b, #4CAF50);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            transition: background 0.3s, box-shadow 0.3s;
+            position: relative; /* Keep navbar above video */
+            z-index: 10; /* Ensure navbar stays on top */
+        }
+        .navbar:hover {
+            background: linear-gradient(90deg, #2a9932, #5cb85c);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 14px 20px;
+            position: relative;
+            transition: color 0.3s, transform 0.3s;
+        }
+        .navbar a:hover {
+            color: rgba(49, 9, 141, 0.733);
+            transform: scale(1.1);
+        }
+        .navbar a::after {
+            content: '';
+            display: block;
+            width: 0;
+            height: 2px;
+            background: #2a0368;
+            transition: width 0.3s;
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .navbar a:hover::after {
+            width: 100%;
+        }
+        .navbar img {
+            transition: transform 0.3s;
+        }
+        .navbar img:hover {
+            transform: scale(1.1);
+        }
+        .mainbg {
+            position: relative;
+            height: 100vh; /* Full viewport height */
+            overflow: hidden;
+        }
+        .mainbg video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            z-index: 1; /* Place video behind content */
+        }
+        .Aboutsection {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8); /* Slightly transparent background */
+            z-index: 2; /* Above the video */
+            position: relative; /* Keep it above the video */
+            justify-content: center;
+            align-items: center;
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        .Aboutus{
+            
+            text-align: center;
+            justify-content:center  ;
+            
+        }
+         .Aboutsection {
+            display: flex;
+            align-items: flex-start; /* Align items to the top */
+            padding: 20px;
+        }
+        .Aboutus {
+            margin-left: 90px; /* Space between the image and text */
+        }
+        .Infoaboutus {
+            margin: 0; /* Remove margin from paragraph */
+        }
+        
+        h1 {
+    margin: 20px 0; /* Spacing for heading */
+    font-size: 2.5em; /* Font size for heading */
+    white-space: nowrap; /* Prevent line breaks */
+    width: 0; /* Initial width for typewriter effect */
+    
+}
+
+.Infoaboutus {
+    margin: 20px 0; /* Spacing for paragraph */
+    font-size: 1.1em; /* Font size for paragraph */
+    line-height: 1.6; /* Line height for better readability */
+    animation: fadeIn 1.5s; /* Fade-in effect for the paragraph */
+    
+}
+        h1 {
+            margin: 20px 0; /* Spacing for heading */
+            font-size: 2.5em; /* Font size for heading */
+            color: #4CAF50; /* Heading color */
+            text-shadow: 2px 4px 10px rgba(0, 0, 0, 0.3); /* Text shadow for depth */
+            animation: fadeInScale 1.5s; /* Animation for the heading */
+            transition: transform 0.3s; /* Transition effect */
+            
+        }
+        
+        /* Fade-in and scale animation */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Fade-in Animation for the paragraph */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 2;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+
+
+
+
+        .GallerySection {
+            text-align: center;
+            padding: 20px;
+            background-color: #6e8324;
+            background-image: url("Untitled\ design.gif");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .gallery-images {
+            display: none; /* Hide images by default */
+            margin: 0 auto;
+            border-radius: 20px;
+            
+            height: 500px;
+        }
+        .active {
+            display: block; /* Show active image */
+        }
+        .button {
+            cursor: pointer;
+            padding: 12px 24px;
+            background: linear-gradient(90deg, #4CAF50, #45a049); /* Gradient background */
+            color: white;
+            border: none;
+            border-radius: 25px; /* Rounded corners */
+            margin: 10px;
+            font-size: 18px; /* Larger font size */
+            font-weight: bold; /* Bold text */
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Soft shadow */
+        }
+        .button:hover {
+            background: linear-gradient(90deg, #45a049, #4CAF50); /* Darker gradient on hover */
+            transform: translateY(-3px); /* Lift effect */
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3); /* Deeper shadow on hover */
+        }
+        .button:active {
+            transform: translateY(1px); /* Pressed effect */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Return to normal shadow */
+        }
+        .divider {
+            width: 60%;
+            height: 7px;
+            background-color: #4CAF50;
+            margin: 0 auto 20px;
+            border-radius: 5px;
+        }
+        .divideraboutus{
+            width: 20%;
+            height: 3px;
+            background-color: #34d13a;
+            margin: 0 auto 20px;
+            border-radius: 5px;
+        }
+        .divider3{
+            width: 10%;
+            height: 3px;
+            background-color: #34d13a;
+            margin: 0 auto 20px;
+            border-radius: 5px;
+        }
+        .TeachersSection{
+                background-color: ;
+        }
+
+        .ContactUssec {
+    background-color: #0f2027;
+    color: white;
+    padding: 50px 20px;
+}
+
+.contact-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 1100px;
+    margin: auto;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.contact-info {
+    flex: 1;
+    min-width: 280px;
+}
+
+.info-box {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.info-box i {
+    font-size: 24px;
+    background: white;
+    color: #4CAF50;
+    border-radius: 50%;
+    padding: 10px;
+    margin-right: 15px;
+}
+
+.contact-info h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #4CAF50;
+}
+
+.contact-info p {
+    margin: 5px 0 0;
+    color: #ccc;
+}
+
+.contact-form {
+    flex: 1;
+    min-width: 300px;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    color: black;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.contact-form h2 {
+    margin-bottom: 20px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 90%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: none;
+    border-bottom: 2px solid #4CAF50;
+    outline: none;
+    font-size: 16px;
+}
+
+.contact-form button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.contact-form button:hover {
+    background: #45a049;
+}
+/* Initial hidden state */
+.contact-container {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 0.8s ease-out;
+}
+
+/* When visible */
+.contact-container.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+
+.contact-form button {
+    background: linear-gradient(90deg, #4CAF50, #2e8b57);
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    cursor: pointer;
+    border-radius: 50px;
+    transition: all 0.4s ease;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+    animation: pulse 2s infinite; /* glowing effect */
+}
+
+/* Hover effect */
+.contact-form button:hover {
+    background: linear-gradient(90deg, #2e8b57, #4CAF50);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* Active click effect */
+.contact-form button:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+
+/* Glow / pulse animation */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0px rgba(76, 175, 80, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(76, 175, 80, 0.9);
+    }
+    100% {
+        box-shadow: 0 0 0px rgba(76, 175, 80, 0.7);
+    }
+}
+
+
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <img src="bfs_logo-removebg-preview.png" alt="bfs" height="60px" width="60px">
+        <a href="#main"><b>Home</b></a>
+        <a href="#about"><b>About</b></a>
+        <a href="#gallery"><b>Gallery</b></a>
+        <a href="#"><b>Teacher's</b></a>
+        <a href="#"><b>Programs</b></a>
+        <a href="#"><b>Contact Us</b></a>
+    </div>
+
+    <div class="mainbg" id="main">
+        <video src="mainvideobg.mp4" autoplay loop muted playsinline ></video>
+        
+    </div>
+
+    <div class="Aboutsection" id="about">
+        <img src="aboutussidelogo.gif" alt="sidelogo" height="600px" width="1000px">
+        <div class="Aboutus">
+            <br>
+            <br>
+            <br>
+            <h1 style="text-align: center;"><b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>About Us</b></b></h1>
+            <div class="divideraboutus"></div> <!-- Divider line -->
+            <br>
+            <br>
+            
+            <p class="Infoaboutus" style="word-spacing: 10px;">
+                Welcome to Blossom Forth School, where we nurture young minds and foster a love for learning! At Blossom Forth School, we believe that every child is unique and has the potential to thrive in a nurturing environment. Our dedicated team of educators is committed to providing a holistic education that emphasizes academic excellence, creativity, and emotional growth.
+            </p>
+            <a href="https://www.facebook.com/BlossomForthSchoolInc"><i class="fa-brands fa-facebook" style="color: #0d5be3; "></i></a>
+            <a href=""><i class="fa-brands fa-instagram" style="color: #e5570b;"></i></a>
+            </i><a href=""><i class="fa-solid fa-envelope" style="color: #1459d2;"></i></a>
+        </div>
+    </div>
+
+    <div class="GallerySection" id="gallery">
+        <h1 style="color: white;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Gallery</h1>
+        <div class="divider"></div> <!-- Divider line -->
+        <img src="g1.jpg" alt="Image 1" class="gallery-images active">
+        <img src="g2.jpg" alt="Image 2" class="gallery-images">
+        <img src="g3.jpg" alt="Image 3" class="gallery-images">
+        <img src="g4.jpg" alt="Image 4" class="gallery-images">
+        <br>
+        <div class="divider"></div> <!-- Divider line -->
+        <br>
+        <div>
+            <button class="button" id="prevBtn">Previous</button>
+            <button class="button" id="nextBtn">Next</button>
+        </div>
+    </div>
+    <div class="TeachersSection">
+        <h1 class="headingteach">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Our Belover Teacher's</h1>
+        <div class="divider3"></div> <!-- Divider line -->
+    </div>
+<div class="TeachersSection">
+        <h1 class="headingteach">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Programs Offered</h1>
+        <div class="divider3"></div> <!-- Divider line -->
+    </div>
+
+   <div class="ContactUssec" id="contact">
+    <h1 style="text-align: center; margin-bottom: 10px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Contact Us</h1>
+    <div class="divider3"></div>
+
+    
+
+    <div class="contact-container">
+        <!-- Left Side -->
+        <div class="contact-info">
+            <div class="info-box">
+                <i class="fa-solid fa-location-dot"></i>
+                <div>
+                    <h3>Address</h3>
+                    <p>TNB Cutcut, Fil-Am Friendship Hwy, Angeles, 2009 Pampanga, Philippines </p>
+                </div>
+            </div>
+            <div class="info-box">
+                <i class="fa-solid fa-phone"></i>
+                <div>
+                    <h3>Phone</h3>
+                    <p>0999 399 0451</p>
+                </div>
+            </div>
+            <div class="info-box">
+                <i class="fa-solid fa-envelope"></i>
+                <div>
+                    <h3>Email</h3>
+                    <p>blossomforthschool.edu@gmail.com</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side (Form) -->
+        <div class="contact-form">
+            <h2>Send us Message</h2>
+            <form>
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email" required>
+                <textarea placeholder="Type your Message..." rows="5" required></textarea>
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div>
+
+</div>
+
+    </div>
+    <script>
+        let currentIndex = 0;
+        const images = document.querySelectorAll('.gallery-images');
+        const totalImages = images.length;
+
+        function showImage(index) {
+            images.forEach((img, i) => {
+                img.classList.remove('active');
+                if (i === index) {
+                    img.classList.add('active');
+                }
+            });
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % totalImages; // Loop back to first image
+            showImage(currentIndex);
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + totalImages) % totalImages; // Loop back to last image
+            showImage(currentIndex);
+        });
+
+        // Optional: Auto-slide every 5 seconds
+        setInterval(() => {
+            currentIndex = (currentIndex + 1) % totalImages;
+            showImage(currentIndex);
+        }, 5000);
+
+     
+    // Scroll animation for Contact Section
+    document.addEventListener("scroll", function() {
+        const contactSection = document.querySelector(".contact-container");
+        const sectionPos = contactSection.getBoundingClientRect().top;
+        const screenPos = window.innerHeight / 1.2; // trigger a bit earlier
+
+        if (sectionPos < screenPos) {
+            contactSection.classList.add("show");
+        }
+    });
+
+
+    </script>
+</body>
+</html>
